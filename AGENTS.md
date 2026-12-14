@@ -15,7 +15,7 @@ Startup wiring lives in `Extensions/` (`LocalizationExtensions`, `IdentityExtens
 - **Gitignored runtime config & git hygiene**:
   - `.gitignore` only excludes `appsettings.json` and `vietnam.mbtiles`—keep `bin/`, `obj/`, `node_modules/`, secrets, and `.mbtiles` files out of commits.
   - `appsettings.json` is absent on a fresh clone. Startup throws `InvalidOperationException` unless `ConnectionStrings:InsuranceConnection` (SQL Server) is configured.
-  - Other runtime keys: `MBTilesPath` (path to a SQLite `.mbtiles` vector tile archive; an empty/invalid path fails when the `MBTileProvider` singleton queries `metadata`) and `ZaloSettings:SecretKey` (sent by `ZaloApiService` to `https://graph.zalo.me/v2.0/me/info`).
+  - Other runtime keys: `MBTilesPath` (path to a SQLite `.mbtiles` vector tile archive; an empty/invalid path fails when the `MBTileProvider` singleton queries `metadata`).
 
 ## Git Workflow (Pull Requests Only)
 

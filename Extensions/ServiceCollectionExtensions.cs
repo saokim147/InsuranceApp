@@ -25,7 +25,6 @@ public static class ServiceCollectionExtensions
 
         // Application Services
         services.AddScoped<IMapService, MapService>();
-        services.AddHttpClient<IZaloApiService, ZaloApiService>();
         services.AddScoped<IHospitalRepository, HospitalRepository>();
         services.AddScoped<ExportService>();
 

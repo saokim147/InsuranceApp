@@ -56,7 +56,6 @@ dotnet ef migrations remove
 
 **Service Layer**:
 - `IMapService/MapService`: Handles geocoding and nearby hospital search using an external Nominatim instance (localhost:8080/search.php) and MBTiles for map tiles
-- `IZaloApiService/ZaloApiService`: Integrates with Zalo API for user authentication
 - `ExportService`: Handles CSV/Excel export using ClosedXML and CsvHelper
 - `IFileProcessor`: Factory pattern for processing Excel/CSV file uploads
 
@@ -75,7 +74,6 @@ dotnet ef migrations remove
 
 **External Services**:
 - MBTiles path configured via `MBTilesPath` in appsettings
-- Zalo API secret key in `ZaloSettings:SecretKey` (should not be committed)
 - MapService uses localhost:8080 Nominatim instance (see Services/MapService.cs:12)
 
 **Localization**: Resources stored in `Resources/` directory with `.resx` files. Default culture is Vietnamese ("vi"), with English ("en") support. Language can be switched via `?lang=en` or `?lang=vi` query parameter.
