@@ -7,11 +7,11 @@
     "sources": {
         "openmaptiles": {
             "type": "vector",
-            "url": "https://api-uat-ibmi.baominh.vn:8500/insurance/static/map/tileset.json"
+            "url": "/static/map/tileset.json"
         }
     },
     "sprites": "https://api-uat-ibmi.baominh.vn:8500/insurance/static/map/sprite.json",
-    "glyphs": "https://api-uat-ibmi.baominh.vn:8500/insurance/Map/{fontstack}/{range}.pbf",
+    "glyphs": "/Map/{fontstack}/{range}.pbf",
     "layers": [
         {
             "id": "background",

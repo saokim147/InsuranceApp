@@ -16,6 +16,11 @@ namespace InsuranceWebApp.Models
         public string? BillingTime { get; set; }
         public string? InsuranceAndDirectBilling { get; set; }
         public string? Note { get; set; }
+        public string? HospitalNameEn { get; set; }
+        public string? HospitalAddressEn { get; set; }
+        public string? BillingTimeEn { get; set; }
+        public string? InsuranceAndDirectBillingEn { get; set; }
+        public string? NoteEn { get; set; }
         public double? Latitude { get; set; }
         public double? Longitude { get; set; }
         public bool IsBlackList { get; set; } 

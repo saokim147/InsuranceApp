@@ -1,10 +1,10 @@
-﻿using System.ComponentModel;
-using System.Data;
+﻿﻿using System.Data;
 using InsuranceWebApp.Data;
 using InsuranceWebApp.Helper;
 using InsuranceWebApp.Models;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace InsuranceWebApp.Repository
 {
@@ -21,76 +21,74 @@ namespace InsuranceWebApp.Repository
             await _context.Hospitals.AddAsync(hospital);
             await _context.SaveChangesAsync();
         }
-        private static DataTable GetCoordinateTempTable(List<MapApiResponseDTO> mapApiResponseDTOs)
+        /// <summary>
+        /// Bulk-inserts entities via SqlBulkCopy. Column names come from the EF model so the
+        /// UPPER_SNAKE_CASE database columns are mapped correctly; store-generated columns
+        /// (the HOSPITAL_ID identity) are left to SQL Server. Errors propagate to the caller.
+        /// </summary>
+        private static async Task BulkInsertAsync<T>(DbContext context, IList<T> list) where T : class
         {
-            var tempTable = new DataTable();
-            tempTable.Columns.Add(nameof(MapApiResponseDTO.lon), typeof(double));
-            tempTable.Columns.Add(nameof(MapApiResponseDTO.lat), typeof(double));
-            foreach (var mapApiResponseDTO in mapApiResponseDTOs)
-            {
-                tempTable.Rows.Add(
-                    mapApiResponseDTO.lat,
-                    mapApiResponseDTO.lon
-                );
-            }
-            return tempTable;
-        }
+            if (list.Count == 0) return;
 
-        private static async Task<bool> BulkInsertAsync<T>(DbContext context, string tableName, IList<T> list)
-        {
+            var entityType = context.Model.FindEntityType(typeof(T))
+                ?? throw new InvalidOperationException($"{typeof(T).Name} is not part of the EF model.");
+            var table = StoreObjectIdentifier.Create(entityType, StoreObjectType.Table)
+                ?? throw new InvalidOperationException($"{typeof(T).Name} is not mapped to a table.");
+            var schema = entityType.GetSchema() ?? "dbo";
+
+            var columns = entityType.GetProperties()
+                .Where(p => p.ValueGenerated == ValueGenerated.Never)
+                .Select(p => (Property: p, Column: p.GetColumnName(table)
+                    ?? throw new InvalidOperationException($"No column name mapped for {p.Name}.")))
+                .ToArray();
+
+            var dataTable = new DataTable();
+            foreach (var (property, column) in columns)
+            {
+                dataTable.Columns.Add(column, Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType);
+            }
+            foreach (var item in list)
+            {
+                var values = new object?[columns.Length];
+                for (var i = 0; i < columns.Length; i++)
+                {
+                    var value = columns[i].Property.PropertyInfo?.GetValue(item);
+                    values[i] = value is null ? DBNull.Value : value;
+                }
+                dataTable.Rows.Add(values);
+            }
+
+            var connection = context.Database.GetDbConnection();
+            var openedConnection = connection.State != ConnectionState.Open;
+            if (openedConnection)
+            {
+                await context.Database.OpenConnectionAsync();
+            }
             try
             {
-                if (list == null || list.Count == 0) return true;
-                if (context.Database.GetDbConnection().State != ConnectionState.Open)
+                using var bulkCopy = new SqlBulkCopy((SqlConnection)connection)
                 {
-                    await context.Database.OpenConnectionAsync();
-                }
-                using var bulkCopy = new SqlBulkCopy(context.Database.GetDbConnection() as SqlConnection);
-                bulkCopy.BatchSize = list.Count;
-                bulkCopy.DestinationTableName = tableName;
-
-                var table = new DataTable();
-                var props = TypeDescriptor.GetProperties(typeof(T))
-                    .Cast<PropertyDescriptor>()
-                    .Where(propertyInfo => propertyInfo.PropertyType.Namespace.Equals("System"))
-                    .ToArray();
-
-                foreach (var propertyInfo in props)
+                    BatchSize = list.Count,
+                    DestinationTableName = $"{schema}.{table.Name}"
+                };
+                foreach (var (_, column) in columns)
                 {
-                    bulkCopy.ColumnMappings.Add(propertyInfo.Name, propertyInfo.Name);
-                    table.Columns.Add(propertyInfo.Name, Nullable.GetUnderlyingType(propertyInfo.PropertyType) ?? propertyInfo.PropertyType);
+                    bulkCopy.ColumnMappings.Add(column, column);
                 }
-
-                var values = new object[props.Length];
-                foreach (var item in list)
-                {
-                    for (var i = 0; i < values.Length; i++)
-                    {
-                        values[i] = props[i].GetValue(item);
-                    }
-                    table.Rows.Add(values);
-                }
-
-                await bulkCopy.WriteToServerAsync(table);
-                if (context.Database.GetDbConnection().State != ConnectionState.Closed)
-                {
-                    await context.Database.CloseConnectionAsync();
-                }
-                return true;
+                await bulkCopy.WriteToServerAsync(dataTable);
             }
-            catch (Exception ex)
+            finally
             {
-                if (context.Database.GetDbConnection().State != ConnectionState.Closed)
+                if (openedConnection)
                 {
                     await context.Database.CloseConnectionAsync();
                 }
-                return false;
             }
         }
 
-        public async Task BulkInsertHospitalAsync(List<Hospital> hospitals)
+        public async Task BulkInsertAsync(List<Hospital> hospitals)
         {
-            await BulkInsertAsync(_context, "dbo.Hospitals", hospitals);
+            await BulkInsertAsync(_context, hospitals);
         }
 
 
@@ -364,7 +362,7 @@ namespace InsuranceWebApp.Repository
             return city;
         }
 
-        public async Task<DistrictDTO> GetDistrictByIdAsync(int? districtId, string lang)
+        public async Task<DistrictDTO?> GetDistrictByIdAsync(int? districtId, string lang)
         {
             if (!districtId.HasValue)
             {
@@ -376,7 +374,7 @@ namespace InsuranceWebApp.Repository
                 .FirstOrDefaultAsync();
             return district;
         }
-        public async Task<WardDTO> GetWardByIdAsync(int? wardId, string lang)
+        public async Task<WardDTO?> GetWardByIdAsync(int? wardId, string lang)
         {
             if (!wardId.HasValue)
             {

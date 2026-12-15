@@ -1,12 +1,14 @@
 ﻿@using System.Globalization
 @inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - InsuranceProject</title>
+    <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+    <title>@ViewData["Title"] - InsuranceWebApp</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -67,22 +69,19 @@
         @RenderBody()
     </div>
     <script>
-        var loginUrl = '@Url.Action("Login", "Account")';
-        var exportUrl = '@Url.Action("Export", "Hospital")';
-        var hospitalUrl = '@Url.Action("Index", "Hospital")';
-        var EditUrl = '@Url.Action("Edit", "Hospital")';
-        var DeleteUrl = '@Url.Action("Delete", "Hospital")';
-        var cityUrl = '@Url.Action("ListCities", "Hospital")';
-        var districtUrl = '@Url.Action("ListDistricts", "Hospital")';
-        var wardUrl = '@Url.Action("ListWards", "Hospital")';
         var mapUrl = '@Url.Action("Index", "Map")';
-        var userRoleUrl = '@Url.Action("GetUserRoles", "Account")';
-        var deleteUrl = '@Url.Action("DeleteConfirm", "Hospital")';
-        var currentLanguage='@Context.Request.Query["lang"]';
+        var currentLanguage = '@Context.Request.Query["lang"]';
+        // htmx requests carry the antiforgery token expected by [ValidateAntiForgeryToken]
+        document.body.addEventListener('htmx:configRequest', (e) => {
+            const token = document.querySelector('meta[name="csrf-token"]')?.content;
+            if (token) {
+                e.detail.headers['X-CSRF-TOKEN'] = token;
+            }
+        });
     </script>
     <script src="~/lib/htmx/htmx.js"></script>
     <script src="~/lib/preline/dist/preline.js"></script>
-    <script src="~/js/searchbox.js" asp-append-version="true"></script>
+    <script src="~/js/searchBox.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 

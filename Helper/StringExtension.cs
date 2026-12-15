@@ -1,8 +1,5 @@
-﻿using System.Globalization;
+﻿﻿using System.Globalization;
 using System.Text;
-using System.Text.RegularExpressions;
-using DocumentFormat.OpenXml.Bibliography;
-using Org.BouncyCastle.Bcpg.OpenPgp;
 namespace InsuranceWebApp.Helper
 {
     public static class StringExtension

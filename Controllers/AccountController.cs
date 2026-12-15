@@ -1,5 +1,6 @@
 ﻿using InsuranceWebApp.Data;
 using InsuranceWebApp.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,16 +10,13 @@ namespace InsuranceWebApp.Controllers
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
-        private readonly RoleManager<IdentityRole> _roleManager;
-        private ILogger<AccountController> _logger;
+        private readonly ILogger<AccountController> _logger;
         public AccountController(UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
-            RoleManager<IdentityRole> roleManager,
             ILogger<AccountController> logger)
         {
             _userManager = userManager;
             _signInManager = signInManager;
-            _roleManager = roleManager;
             _logger = logger;
         }
 
@@ -27,6 +25,7 @@ namespace InsuranceWebApp.Controllers
             return View();
         }
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
             if (ModelState.IsValid)
@@ -60,6 +59,7 @@ namespace InsuranceWebApp.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
             if (!ModelState.IsValid)
@@ -89,26 +89,16 @@ namespace InsuranceWebApp.Controllers
                 }
                 return View(model);
             }
-            await _userManager.AddToRoleAsync(user, "Admin");
             return RedirectToAction("Login", "Account");
         }
-        //[HttpPost]
-        //public async Task<IActionResult> ForgotPassord(ForgotPasswordViewModel model)
-        //{
-        //    if (!ModelState.IsValid)
-        //    {
-        //        return View(model);
-        //    }
-        //    var user = await _userManager.FindByEmailAsync(model.Email);
-        //    if (user == null)
-        //    {
-        //        ModelState.AddModelError(nameof(model.Email), "Tài khoản không tồn tại");
-        //        return View(model);
-        //    }
-        //    var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-            
-        //}
+
+        public IActionResult VerifyEmail()
+        {
+            return View();
+        }
+
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> VerifyEmail(VerifyEmailViewModel model)
         {
             if (ModelState.IsValid)
@@ -122,20 +112,26 @@ namespace InsuranceWebApp.Controllers
                 }
                 else
                 {
-                    return RedirectToAction("ResetPassword", "Account", new { username = user.UserName });
+                    return RedirectToAction("ChangePassword", "Account", new { email = user.UserName });
                 }
             }
             _logger.LogInformation("Invalid Model");
             return View(model);
         }
+
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
             return RedirectToAction("Index", "Hospital");
         }
-        
-        
-        
+
+        [Authorize]
+        public async Task<IActionResult> Manage()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            return View((object?)user?.Email ?? User.Identity?.Name ?? string.Empty);
+        }
+
         public IActionResult ChangePassword(string email)
         {
             if (string.IsNullOrEmpty(email))
@@ -143,6 +139,41 @@ namespace InsuranceWebApp.Controllers
                 return RedirectToAction("VerifyEmail", "Account");
             }
             return View(new ChangePasswordViewModel { Email = email });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+            var user = await _userManager.FindByEmailAsync(model.Email);
+            if (user == null)
+            {
+                ModelState.AddModelError(nameof(model.Email), "Something is wrong! please Enter your email again");
+                return View(model);
+            }
+            var removeResult = await _userManager.RemovePasswordAsync(user);
+            if (!removeResult.Succeeded)
+            {
+                foreach (var error in removeResult.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+                return View(model);
+            }
+            var addResult = await _userManager.AddPasswordAsync(user, model.NewPassword);
+            if (!addResult.Succeeded)
+            {
+                foreach (var error in addResult.Errors)
+                {
+                    ModelState.AddModelError(nameof(model.NewPassword), error.Description);
+                }
+                return View(model);
+            }
+            return RedirectToAction("Login", "Account");
         }
     }
 }

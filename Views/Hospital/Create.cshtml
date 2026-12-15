@@ -88,6 +88,40 @@
           <textarea rows="8" class="input w-full" id="Note" asp-for="Note"></textarea>
         </div>
       </div>
+      <h3 class="mb-2 mt-4 text-lg font-medium text-gray-800 dark:text-neutral-200">English</h3>
+      <div class="mb-4 grid gap-4 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <label class="mb-2 block text-sm font-medium text-gray-800 dark:text-neutral-200" asp-for="HospitalNameEn">
+            Hospital name (EN)
+          </label>
+          <input class="input w-full" type="text" asp-for="HospitalNameEn">
+        </div>
+        <div>
+          <label class="mb-2 block text-sm font-medium text-gray-800 dark:text-neutral-200" asp-for="HospitalAddressEn">
+            Address (EN)
+          </label>
+          <input class="input w-full" type="text" asp-for="HospitalAddressEn">
+        </div>
+        <div>
+          <label class="mb-2 block text-sm font-medium text-gray-800 dark:text-neutral-200" asp-for="BillingTimeEn">
+            Billing time (EN)
+          </label>
+          <input class="input w-full" type="text" asp-for="BillingTimeEn">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="mb-2 block text-sm font-medium text-gray-800 dark:text-neutral-200"
+            asp-for="InsuranceAndDirectBillingEn">
+            Insurance and direct billing (EN)
+          </label>
+          <input class="input w-full" type="text" asp-for="InsuranceAndDirectBillingEn">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="mb-2 block text-sm font-medium text-gray-800 dark:text-neutral-200" asp-for="NoteEn">
+            Note (EN)
+          </label>
+          <textarea rows="4" class="input w-full" asp-for="NoteEn"></textarea>
+        </div>
+      </div>
       <h3 class="mb-2 text-lg font-medium text-gray-800 dark:text-neutral-200">@stringLocalizer["ServicesAndTypes"]</h3>
       <div class="my-2 flex flex-wrap">
         <div class="me-4 mt-5 flex items-center">

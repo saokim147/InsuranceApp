@@ -28,6 +28,12 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IHospitalRepository, HospitalRepository>();
         services.AddScoped<ExportService>();
 
+        // File import (CSV/Excel) - htmx sends the antiforgery token via this header
+        services.AddSingleton<IFileProcessor, CsvFileProcessor>();
+        services.AddSingleton<IFileProcessor, ExcelFileProcessor>();
+        services.AddSingleton<FileProcessorFactory>();
+        services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
+
         return services;
     }
 }

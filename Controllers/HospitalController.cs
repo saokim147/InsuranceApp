@@ -1,8 +1,12 @@
+using ClosedXML.Excel;
+using CsvHelper;
+using System.Xml;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using InsuranceWebApp.Helper;
 using InsuranceWebApp.Repository;
 using InsuranceWebApp.Models;
+using InsuranceWebApp.Services;
 using InsuranceWebApp.Data;
 using Microsoft.EntityFrameworkCore;
 using Htmx;
@@ -13,14 +17,17 @@ namespace InsuranceWebApp.Controllers
         private readonly ILogger<HospitalController> _logger;
         private readonly ExportService _exportService;
         private readonly IHospitalRepository _hospitalRepository;
+        private readonly FileProcessorFactory _fileProcessorFactory;
         public HospitalController(
                 ILogger<HospitalController> logger,
                 IHospitalRepository hospitalRepository,
-                ExportService exportService)
+                ExportService exportService,
+                FileProcessorFactory fileProcessorFactory)
         {
             _logger = logger;
             _hospitalRepository = hospitalRepository;
             _exportService = exportService;
+            _fileProcessorFactory = fileProcessorFactory;
         }
 
         public async Task<IActionResult> Search(
@@ -158,6 +165,11 @@ namespace InsuranceWebApp.Controllers
                         BillingTime = model.BillingTime,
                         InsuranceAndDirectBilling = model.InsuranceAndDirectBilling,
                         Note = model.Note,
+                        HospitalNameEn = model.HospitalNameEn,
+                        HospitalAddressEn = model.HospitalAddressEn,
+                        BillingTimeEn = model.BillingTimeEn,
+                        InsuranceAndDirectBillingEn = model.InsuranceAndDirectBillingEn,
+                        NoteEn = model.NoteEn,
                         Latitude = 0,
                         Longitude = 0,
                         IsBlackList = model.IsBlackList,
@@ -235,7 +247,7 @@ namespace InsuranceWebApp.Controllers
         public async Task<IActionResult> Edit(int id, string lang = "vi", int currentPage = 1)
         {
             var hospital = await _hospitalRepository.GetHospitalByIdAsync(id);
-            if (hospital == null)
+            if (hospital.HospitalId == 0)
             {
                 return View("Error");
             }
@@ -243,7 +255,6 @@ namespace InsuranceWebApp.Controllers
             var district = await _hospitalRepository.GetDistrictByIdAsync(hospital.DistrictId, lang);
             var ward = await _hospitalRepository.GetWardByIdAsync(hospital.WardId, lang);
             var editViewModel = hospital.ToEditHospitalViewModel(
-                    lang,
                     city?.CityName ?? string.Empty,
                     district?.DistrictName ?? string.Empty,
                     ward?.WardName ?? string.Empty,
@@ -267,7 +278,7 @@ namespace InsuranceWebApp.Controllers
                 return PartialView("Edit", model);
             }
             var hospital = await _hospitalRepository.GetHospitalByIdAsync(model.HospitalId);
-            if (hospital != null)
+            if (hospital.HospitalId > 0)
             {
                 UpdateHospitalFromEditModel(hospital, model);
                 await _hospitalRepository.UpdateAsync();
@@ -298,6 +309,7 @@ namespace InsuranceWebApp.Controllers
 
         [HttpDelete]
         [Authorize]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(DeleteViewModel model)
         {
             await _hospitalRepository.BulkDeleteAsync(model.DeletedIds);
@@ -308,18 +320,66 @@ namespace InsuranceWebApp.Controllers
             return PartialView("_HospitalList", hospitalPagedList.ToInsuranceViewModel());
         }
         [Authorize]
-        public IActionResult UploadForm()
+        public IActionResult UploadForm(string lang = "vi")
         {
             Response.Headers.Append("Vary", "HX-Request");
-            return PartialView();
+            return PartialView(new UploadViewModel { Lang = lang });
         }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Upload(UploadViewModel model)
+        {
+            if (model.File is null || model.File.Length == 0)
+            {
+                ModelState.AddModelError(nameof(model.File), "Please choose a file to upload.");
+                return FailedUpload(model);
+            }
+            try
+            {
+                var processor = _fileProcessorFactory.GetProcessor(Path.GetExtension(model.File.FileName));
+                List<Hospital> hospitals;
+                await using (var stream = model.File.OpenReadStream())
+                {
+                    hospitals = await processor.ProcessFileAsync(stream, model.IsBlackList);
+                }
+                await _hospitalRepository.BulkInsertAsync(hospitals);
+                Response.Htmx(h => h.WithTrigger(EventMessage.SUCCESS_UPLOAD_MSG));
+                var hospitalPagedList = await _hospitalRepository.FindAsync(
+                    new PagingCriteria { PageNumber = 1, PageSize = 5 },
+                    new HospitalFindCriterias { IsBlackList = model.IsBlackList },
+                    HospitalSortBy.Default);
+                return PartialView("_HospitalList",
+                    hospitalPagedList.ToInsuranceViewModel(currentIsBlackList: model.IsBlackList, currentLanguage: model.Lang));
+            }
+            catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException
+                or NotSupportedException or XmlException or CsvHelperException)
+            {
+                _logger.LogError(ex, "Hospital file upload failed");
+                ModelState.AddModelError(nameof(model.File), ex.Message);
+                return FailedUpload(model);
+            }
+        }
+
+        private IActionResult FailedUpload(UploadViewModel model)
+        {
+            Response.Htmx(h =>
+            {
+                h.WithTrigger(EventMessage.FAILED_UPLOAD_MSG);
+                h.Retarget("#upload-form");
+                h.Reswap("outerHTML");
+            });
+            return PartialView("UploadForm", model);
+        }
+
         public async Task<IActionResult> Export(string fileType, bool isBlackList = false, string lang = "vi", string cityName = "")
         {
             var data = await _hospitalRepository.GetFileResponseDTOAsync(isBlackList, lang, cityName);
             Response.Htmx(h =>
                 h.Redirect(Url.Action("Export", new { fileType, isBlackList, lang, cityName }))
             );
-            var id = DateTime.Now.ToString();
+            var id = DateTime.Now.ToString("yyyyMMdd-HHmmss");
             switch (fileType.ToLower())
             {
                 case "csv":
@@ -344,6 +404,11 @@ namespace InsuranceWebApp.Controllers
             hospital.OutPatient = model.OutPatient;
             hospital.BillingTime = model.BillingTime;
             hospital.Note = model.Note;
+            hospital.HospitalNameEn = model.HospitalNameEn;
+            hospital.HospitalAddressEn = model.HospitalAddressEn;
+            hospital.BillingTimeEn = model.BillingTimeEn;
+            hospital.InsuranceAndDirectBillingEn = model.InsuranceAndDirectBillingEn;
+            hospital.NoteEn = model.NoteEn;
             hospital.IsBlackList = model.IsBlackList;
             hospital.CityId = model.CityId;
             hospital.DistrictId = model.DistrictId;
