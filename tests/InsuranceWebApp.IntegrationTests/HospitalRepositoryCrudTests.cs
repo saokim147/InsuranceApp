@@ -1,5 +1,7 @@
+using System.Text;
 using InsuranceWebApp.Data;
 using InsuranceWebApp.Repository;
+using InsuranceWebApp.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace InsuranceWebApp.IntegrationTests;
@@ -219,6 +221,42 @@ public class HospitalRepositoryCrudTests
         Assert.Contains(stored, h => h.PhoneNumber == null);
         Assert.Contains(stored, h => h.HospitalNameEn == $"Hospital {token} 1");
     }
+
+    [Fact]
+    public async Task CsvUpload_ThenBulkInsert_PersistsParsedRows()
+    {
+        var token = NewToken();
+        var csv = "HospitalName,HospitalAddress,PhoneNumber,IsPublicHospital,InPatient,OutPatient,Dental,HospitalNameEn,Note\n"
+            + $"Bệnh viện {token} A,1 Lê Lợi,0900000000,x,,true,no,Hospital A,Ghi chú\n"
+            + $"Bệnh viện {token} B,2 Trần Hưng Đạo,,,,,,,,\n";
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(csv));
+        var processor = new FileProcessorFactory([new CsvFileProcessor(), new ExcelFileProcessor()])
+            .GetProcessor(".csv");
+
+        var hospitals = await processor.ProcessFileAsync(stream, isBlackList: true);
+        await using var context = _fixture.CreateContext();
+        var repository = _fixture.CreateRepository(context);
+        await repository.BulkInsertAsync(hospitals);
+
+        Assert.Equal(2, hospitals.Count);
+        await using var verify = _fixture.CreateContext();
+        var stored = await verify.Hospitals
+            .Where(h => h.HospitalName.Contains(token))
+            .OrderBy(h => h.HospitalName)
+            .ToListAsync();
+        Assert.Equal(2, stored.Count);
+        Assert.All(stored, h => Assert.True(h.HospitalId > 0));
+        Assert.All(stored, h => Assert.True(h.IsBlackList));
+        Assert.Equal("0900000000", stored[0].PhoneNumber);
+        Assert.True(stored[0].IsPublicHospital);
+        Assert.True(stored[0].OutPatient);
+        Assert.False(stored[0].Dental);
+        Assert.Equal("Hospital A", stored[0].HospitalNameEn);
+        Assert.Equal("Ghi chú", stored[0].Note);
+        Assert.Null(stored[1].PhoneNumber);
+        Assert.False(stored[1].IsPublicHospital);
+    }
+
     [Fact]
     public async Task LocationLookups_ReturnLocalizedNames()
     {
