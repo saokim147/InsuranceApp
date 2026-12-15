@@ -1,7 +1,6 @@
-namespace InsuranceWebApp
+namespace InsuranceWebApp;
+
+// This is a marker  for localization resources
+public class SharedResource
 {
-    // This is a marker  for localization resources
-    public class SharedResource
-    {
-    }
 }

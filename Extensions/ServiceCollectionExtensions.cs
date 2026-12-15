@@ -1,6 +1,7 @@
 using InsuranceWebApp.Data;
 using InsuranceWebApp.Repository;
 using InsuranceWebApp.Services;
+
 using Microsoft.EntityFrameworkCore;
 
 namespace InsuranceWebApp.Extensions;

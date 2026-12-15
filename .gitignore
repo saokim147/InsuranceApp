@@ -19,6 +19,13 @@ node_modules/
 wwwroot/css/styles.css
 wwwroot/css/site.output.css
 
+# Playwright (CLI snapshots/console logs, test runner output)
+.playwright-cli/
+.playwright/
+playwright-report/
+test-results/
+blob-report/
+
 # IDE / editor / user-specific files
 .vs/
 .vscode/

@@ -1,5 +1,6 @@
 using InsuranceWebApp.Data;
 using InsuranceWebApp.Repository;
+
 using Microsoft.EntityFrameworkCore;
 
 namespace InsuranceWebApp.IntegrationTests;
@@ -16,21 +17,21 @@ public class HospitalRepositoryCrudTests
 
     private static Hospital NewHospital(string token, bool isBlackList = false, int? cityId = null,
         int? districtId = null, int? wardId = null) => new()
-    {
-        HospitalName = $"Bệnh viện {token}",
-        HospitalAddress = $"1 Đường {token}",
-        PhoneNumber = "0900000000",
-        IsPublicHospital = true,
-        InPatient = true,
-        OutPatient = true,
-        Dental = false,
-        IsBlackList = isBlackList,
-        CityId = cityId,
-        DistrictId = districtId,
-        WardId = wardId,
-        Latitude = 0,
-        Longitude = 0,
-    };
+        {
+            HospitalName = $"Bệnh viện {token}",
+            HospitalAddress = $"1 Đường {token}",
+            PhoneNumber = "0900000000",
+            IsPublicHospital = true,
+            InPatient = true,
+            OutPatient = true,
+            Dental = false,
+            IsBlackList = isBlackList,
+            CityId = cityId,
+            DistrictId = districtId,
+            WardId = wardId,
+            Latitude = 0,
+            Longitude = 0,
+        };
 
     private static HospitalFindCriterias ByName(string token, bool isBlackList = false) =>
         new() { HospitalName = token, IsBlackList = isBlackList };

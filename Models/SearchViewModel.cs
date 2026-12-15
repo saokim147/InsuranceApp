@@ -1,7 +1,6 @@
-﻿namespace InsuranceWebApp.Models
+namespace InsuranceWebApp.Models;
+
+public class SearchViewModel
 {
-    public class SearchViewModel
-    {
-        public string ItemName { get; set; } = string.Empty;
-    }
+    public string ItemName { get; set; } = string.Empty;
 }

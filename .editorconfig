@@ -1,0 +1,57 @@
+root = true
+
+# All files
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# Two-space files
+[*.{json,yml,yaml,js,css,csproj,props,targets,resx}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{cshtml,razor}]
+indent_size = 4
+
+# C#
+[*.cs]
+indent_size = 4
+
+# Namespaces: file-scoped (`namespace Foo.Bar;`)
+csharp_style_namespace_declarations = file_scoped:warning
+
+# Usings: drop unnecessary ones, keep System first, separate groups, place outside the namespace
+dotnet_diagnostic.IDE0005.severity = warning
+dotnet_remove_unnecessary_imports = true
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = true
+csharp_using_directive_placement = outside_namespace:error
+dotnet_diagnostic.CS8019.severity = none   # redundant: IDE0005 already reports this
+
+# Braces: Allman, always use braces, one statement per line
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_new_line_before_members_in_object_initializers = true
+csharp_prefer_braces = true:warning
+csharp_style_allow_embedded_statements_on_same_line = false
+csharp_style_allow_blank_lines_between_consecutive_braces = false
+csharp_style_allow_blank_line_after_colon_in_constructor_initializer = false
+
+# Whitespace
+csharp_style_allow_multiple_blank_lines_experimental = false
+csharp_style_operator_placement_when_wrapping = beginning_of_line
+csharp_style_prefer_null_check_over_type_check = true
+csharp_prefer_simple_using_statement = true
+csharp_style_prefer_method_group_conversion = true
+csharp_style_prefer_primary_constructor = false
+
+# Formatting (indentation, spacing, line breaks) is enforced by `dotnet format`
+dotnet_diagnostic.IDE0055.severity = warning

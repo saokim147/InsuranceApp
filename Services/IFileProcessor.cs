@@ -1,11 +1,10 @@
-﻿using InsuranceWebApp.Data;
+using InsuranceWebApp.Data;
 
-namespace InsuranceWebApp.Services
+namespace InsuranceWebApp.Services;
+
+public interface IFileProcessor
 {
-    public interface IFileProcessor
-    {
-        string[] SupportedExtensions { get; }
-        bool CanProcess(string fileExtension);
-        Task<List<Hospital>> ProcessFileAsync(Stream fileStream, bool isBlackList);
-    }
+    string[] SupportedExtensions { get; }
+    bool CanProcess(string fileExtension);
+    Task<List<Hospital>> ProcessFileAsync(Stream fileStream, bool isBlackList);
 }
