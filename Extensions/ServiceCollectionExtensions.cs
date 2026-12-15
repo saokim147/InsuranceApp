@@ -27,6 +27,7 @@ public static class ServiceCollectionExtensions
         // Application Services
         services.AddScoped<IMapService, MapService>();
         services.AddScoped<IHospitalRepository, HospitalRepository>();
+        services.AddScoped<ILocationRepository, LocationRepository>();
         services.AddScoped<ExportService>();
 
         // File import (CSV/Excel) - htmx sends the antiforgery token via this header

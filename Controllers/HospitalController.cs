@@ -22,15 +22,18 @@ public class HospitalController : Controller
     private readonly ILogger<HospitalController> _logger;
     private readonly ExportService _exportService;
     private readonly IHospitalRepository _hospitalRepository;
+    private readonly ILocationRepository _locationRepository;
     private readonly FileProcessorFactory _fileProcessorFactory;
     public HospitalController(
             ILogger<HospitalController> logger,
             IHospitalRepository hospitalRepository,
+            ILocationRepository locationRepository,
             ExportService exportService,
             FileProcessorFactory fileProcessorFactory)
     {
         _logger = logger;
         _hospitalRepository = hospitalRepository;
+        _locationRepository = locationRepository;
         _exportService = exportService;
         _fileProcessorFactory = fileProcessorFactory;
     }
@@ -217,7 +220,7 @@ public class HospitalController : Controller
 
     public async Task<IActionResult> ListCities(string cityName = "", string lang = "vi")
     {
-        var cities = await _hospitalRepository.FindCitiesAsync(cityName.Trim(), lang);
+        var cities = await _locationRepository.FindCitiesAsync(cityName.Trim(), lang);
 
         if (Request.IsHtmx())
         {
@@ -228,7 +231,7 @@ public class HospitalController : Controller
     }
     public async Task<IActionResult> ListDistricts(string districtName = "", string cityName = "", string lang = "vi")
     {
-        var districts = await _hospitalRepository.FindDistrictsAsync(districtName.Trim(), cityName.Trim(), lang);
+        var districts = await _locationRepository.FindDistrictsAsync(districtName.Trim(), cityName.Trim(), lang);
         if (Request.IsHtmx())
         {
             Response.Headers.Append("Vary", "HX-Request");
@@ -239,7 +242,7 @@ public class HospitalController : Controller
 
     public async Task<IActionResult> ListWards(string wardName = "", string districtName = "", string lang = "vi")
     {
-        var wards = await _hospitalRepository.FindWardsAsync(wardName.Trim(), districtName.Trim(), lang);
+        var wards = await _locationRepository.FindWardsAsync(wardName.Trim(), districtName.Trim(), lang);
         if (Request.IsHtmx())
         {
             Response.Headers.Append("Vary", "HX-Request");
@@ -256,9 +259,9 @@ public class HospitalController : Controller
         {
             return View("Error");
         }
-        var city = await _hospitalRepository.GetCityByIdAsync(hospital.CityId, lang);
-        var district = await _hospitalRepository.GetDistrictByIdAsync(hospital.DistrictId, lang);
-        var ward = await _hospitalRepository.GetWardByIdAsync(hospital.WardId, lang);
+        var city = await _locationRepository.GetCityByIdAsync(hospital.CityId, lang);
+        var district = await _locationRepository.GetDistrictByIdAsync(hospital.DistrictId, lang);
+        var ward = await _locationRepository.GetWardByIdAsync(hospital.WardId, lang);
         var editViewModel = hospital.ToEditHospitalViewModel(
                 city?.CityName ?? string.Empty,
                 district?.DistrictName ?? string.Empty,

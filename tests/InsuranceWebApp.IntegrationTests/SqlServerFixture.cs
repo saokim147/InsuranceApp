@@ -63,6 +63,8 @@ public sealed class SqlServerFixture : IAsyncLifetime
 
     public HospitalRepository CreateRepository(HospitalDbContext context) => new(context);
 
+    public LocationRepository CreateLocationRepository(HospitalDbContext context) => new(context);
+
     /// <summary>Inserts a City -> District -> Ward chain and returns it.</summary>
     public async Task<(City City, District District, Ward Ward)> SeedLocationAsync(string token)
     {
