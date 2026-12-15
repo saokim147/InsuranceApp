@@ -23,6 +23,11 @@ Startup wiring lives in `Extensions/` (`LocalizationExtensions`, `IdentityExtens
 - Open the PR yourself (e.g. `gh pr create --base main`) once the branch is pushed; the `Hospital repository integration tests` workflow must pass before merge.
 - Commit only source files: `bin/`, `obj/`, `node_modules/`, `.vs/`, `*.user`, generated `wwwroot/css/styles.css`, secrets, and `.mbtiles` stay in `.gitignore`.
 
+**Sensitive data**
+
+- Before every commit, PR body, or comment, check the content for personal emails, credentials, connection strings, tokens, and API keys. Use placeholders (e.g. `Password=<password>`) and keep real values in the gitignored `appsettings.json`.
+- Commit with the GitHub noreply address so no personal email lands in the history: `git config user.email <id>+<login>@users.noreply.github.com` (this repo sets it locally).
+
 ## Integration Tests
 
 - `tests/InsuranceWebApp.IntegrationTests` (xUnit) exercises `HospitalRepository` CRUD against a real SQL Server (collation, `ExecuteDeleteAsync`, and `SqlBulkCopy` have no SQLite/in-memory equivalent). `SqlServerFixture` creates a throwaway database per run via `EnsureCreated` and drops it afterwards.
