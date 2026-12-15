@@ -5,5 +5,22 @@
 <div class="flex h-screen items-center justify-center">
     <div class="w-full rounded-lg border bg-white p-10 dark:bg-neutral-800 dark:border-gray-700 sm:max-w-md md:mt-0">
         <h2 class="mb-4 text-2xl font-bold dark:text-white">Nhập email để tạo lại mật khẩu</h2>
+        <form asp-action="VerifyEmail" asp-controller="Account" method="post">
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" type="email" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <input type="submit" value="Submit" class="btn btn-success w-100 p-2" />
+            <div class="mt-2 text-center">
+                <a asp-controller="Account" asp-action="Login">Back to login</a>
+            </div>
+        </form>
     </div>
 </div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial.cshtml");
+    }
+}

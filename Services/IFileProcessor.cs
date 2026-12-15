@@ -6,7 +6,6 @@ namespace InsuranceWebApp.Services
     {
         string[] SupportedExtensions { get; }
         bool CanProcess(string fileExtension);
-        Task ExportAsync(List<HospitalDTO> hospitals, MemoryStream stream);
-        Task<List<Hospital>> ProcessFileAsync(Stream fileStream,bool isBlackList);
+        Task<List<Hospital>> ProcessFileAsync(Stream fileStream, bool isBlackList);
     }
 }

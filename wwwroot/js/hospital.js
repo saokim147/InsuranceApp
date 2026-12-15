@@ -87,6 +87,27 @@ const failedCreateHandler = () => {
   );
 };
 
+const successUploadHandler = () => {
+  window.dispatchEvent(
+    new CustomEvent("notify", {
+      detail: {
+        variant: "success",
+        title: "Success!",
+        message: "Upload successfully",
+      },
+    })
+  );
+  HSOverlay.close("#uploadView");
+};
+
+const failedUploadHandler = () => {
+  window.dispatchEvent(
+    new CustomEvent("notify", {
+      detail: { variant: "danger", title: "Error!", message: "Upload failed" },
+    })
+  );
+};
+
 const $id = document.getElementById.bind(document);
 
 document.addEventListener("htmx:afterSwap", (e) => {
@@ -111,6 +132,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.addEventListener("successCreateEvent", successCreateHandler);
     document.addEventListener("failedCreateEvent", failedCreateHandler);
+    document.addEventListener("successUploadEvent", successUploadHandler);
+    document.addEventListener("failedUploadEvent", failedUploadHandler);
 
     $id("toggle-btn").addEventListener("click", () => {
         let accordation = $id("accordation");

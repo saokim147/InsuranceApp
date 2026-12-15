@@ -20,7 +20,7 @@ namespace InsuranceWebApp.Controllers
         public async Task<IActionResult> ExportFile(string fileType, bool isBlackList = false, string lang = "vi", string cityName = "")
         {
             var data = await _hospitalRepository.GetFileResponseDTOAsync(isBlackList, lang, cityName);
-            var id = DateTime.Now.ToString();
+            var id = DateTime.Now.ToString("yyyyMMdd-HHmmss");
             switch (fileType.ToLower())
             {
                 case "csv":

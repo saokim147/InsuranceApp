@@ -17,21 +17,21 @@ namespace InsuranceWebApp.Services
 
         private const string MetadataQuery = "SELECT * FROM metadata;";
         private const string TilesQuery = "SELECT * FROM tiles WHERE zoom_level = @zoom AND tile_column = @x AND tile_row = @y;";
-        private const string WALCommand = "PRAGMA journal_mode=WAL;";
         public MBTileProvider(string path)
         {
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+            {
+                // No MBTiles archive configured (appsettings MBTilesPath): the map still
+                // renders and tile requests 404 instead of crashing the whole page.
+                return;
+            }
             ConnectionString = new SqliteConnectionStringBuilder
             {
                 DataSource = path,
-                Mode = SqliteOpenMode.ReadWriteCreate,
+                Mode = SqliteOpenMode.ReadOnly,
                 Cache = SqliteCacheMode.Shared
             }.ToString();
             LoadMetadata();
-        }
-        private static void EnableWAL(SqliteConnection connection)
-        {
-            using var command = new SqliteCommand(WALCommand, connection);
-            command.ExecuteNonQuery();
         }
         private void LoadMetadata()
         {
@@ -39,7 +39,6 @@ namespace InsuranceWebApp.Services
             {
                 using var connection = new SqliteConnection(ConnectionString);
                 connection.Open();
-                EnableWAL(connection);
                 using var command = new SqliteCommand(MetadataQuery, connection);
                 var reader = command.ExecuteReader();
                 while (reader.Read())
@@ -88,7 +87,8 @@ namespace InsuranceWebApp.Services
         }
         public byte[]? GetTiles(int zoom, int x, int y)
         {
-            if (x < 0
+            if (ConnectionString is null
+               || x < 0
                || y < 0
                || zoom < MinZoom
                || zoom > 22
@@ -107,7 +107,6 @@ namespace InsuranceWebApp.Services
             {
                 using var connection = new SqliteConnection(ConnectionString);
                 connection.Open();
-                EnableWAL(connection);
                 using var command = new SqliteCommand(TilesQuery, connection);
                 if (Scheme == "tms")
                 {

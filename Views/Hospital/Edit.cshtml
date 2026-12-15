@@ -59,34 +59,62 @@
             <div class="sm:col-span-2">
                 <label class="mb-2 block text-sm font-medium text-gray-800 dark:text-neutral-200"
                        asp-for="HospitalName">@stringLocalizer["HospitalName"]</label>
-                <input class="{@Css.Input} w-full" type="text" id="HospitalName" asp-for="HospitalName">
+                <input class="@Css.Input w-full" type="text" id="HospitalName" asp-for="HospitalName">
                 <span asp-validation-for="HospitalName" class="text-sm text-red-500"></span>
             </div>
             <div class="w-full">
                 <label class="mb-2 block text-sm font-medium text-gray-800 dark:text-neutral-200"
                        asp-for="HospitalAddress">@stringLocalizer["HospitalAddress"]</label>
-                <input class="{@Css.Input} w-full" type="text" id="HospitalAddress" asp-for="HospitalAddress">
+                <input class="@Css.Input w-full" type="text" id="HospitalAddress" asp-for="HospitalAddress">
                 <span asp-validation-for="HospitalAddress" class="text-sm text-red-500"></span>
             </div>
             <div class="w-full">
                 <label class="mb-2 block text-sm font-medium text-gray-800 dark:text-neutral-200"
                        asp-for="PhoneNumber">@stringLocalizer["PhoneNumber"]</label>
-                <input class="{@Css.Input} w-full" type="text" id="PhoneNumber" asp-for="PhoneNumber">
+                <input class="@Css.Input w-full" type="text" id="PhoneNumber" asp-for="PhoneNumber">
             </div>
             <div class="w-full">
                 <label class="mb-2 block text-sm font-medium text-gray-800 dark:text-neutral-200"
                        asp-for="BillingTime">@stringLocalizer["BillingTime"]</label>
-                <input class="{@Css.Input} w-full" type="text" id="BillingTime" asp-for="BillingTime">
+                <input class="@Css.Input w-full" type="text" id="BillingTime" asp-for="BillingTime">
             </div>
             <div class="w-full">
                 <label class="mb-2 block text-sm font-medium text-gray-800 dark:text-neutral-200"
                        asp-for="InsuranceAndDirectBilling">@stringLocalizer["InsuranceAndDirectBilling"]</label>
-                <input class="{@Css.Input} w-full" type="text" id="InsuranceAndDirectBilling"
+                <input class="@Css.Input w-full" type="text" id="InsuranceAndDirectBilling"
                     asp-for="InsuranceAndDirectBilling">
             </div>
             <div class="ps pe-2 sm:col-span-2">
                 <label class="mb-2 block text-sm font-medium text-gray-800" asp-for="Note">@stringLocalizer["Note"]</label>
-                <textarea rows="8" class="{@Css.Input} w-full" id="Note" asp-for="Note"></textarea>
+                <textarea rows="8" class="@Css.Input w-full" id="Note" asp-for="Note"></textarea>
+            </div>
+        </div>
+        <h3 class="mb-2 text-lg font-medium text-gray-800 dark:text-neutral-200">English</h3>
+        <div class="mb-4 grid gap-4 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+                <label class="mb-2 block text-sm font-medium text-gray-800 dark:text-neutral-200"
+                       asp-for="HospitalNameEn">Hospital name (EN)</label>
+                <input class="@Css.Input w-full" type="text" asp-for="HospitalNameEn">
+            </div>
+            <div class="w-full">
+                <label class="mb-2 block text-sm font-medium text-gray-800 dark:text-neutral-200"
+                       asp-for="HospitalAddressEn">Address (EN)</label>
+                <input class="@Css.Input w-full" type="text" asp-for="HospitalAddressEn">
+            </div>
+            <div class="w-full">
+                <label class="mb-2 block text-sm font-medium text-gray-800 dark:text-neutral-200"
+                       asp-for="BillingTimeEn">Billing time (EN)</label>
+                <input class="@Css.Input w-full" type="text" asp-for="BillingTimeEn">
+            </div>
+            <div class="w-full">
+                <label class="mb-2 block text-sm font-medium text-gray-800 dark:text-neutral-200"
+                       asp-for="InsuranceAndDirectBillingEn">Insurance and direct billing (EN)</label>
+                <input class="@Css.Input w-full" type="text" asp-for="InsuranceAndDirectBillingEn">
+            </div>
+            <div class="w-full">
+                <label class="mb-2 block text-sm font-medium text-gray-800 dark:text-neutral-200"
+                       asp-for="NoteEn">Note (EN)</label>
+                <textarea rows="4" class="@Css.Input w-full" asp-for="NoteEn"></textarea>
             </div>
         </div>
         <h3 class="text-gray-800 dark:text-neutral-200">@stringLocalizer["ServicesAndTypes"]</h3>

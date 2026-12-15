@@ -26,7 +26,7 @@
             @Localizer["ExpandText"]
             <heroicon name="ChevronDown" class="size-5 text-gray-500 dark:text-neutral-500" />
         </button>
-        <button type="button" class="{@Css.BtnPrimary} px-16" id="search-btn"
+        <button type="button" class="@Css.BtnPrimary px-16" id="search-btn"
             hx-get="@Url.Action("Index", "Hospital", new { Lang = Model.CurrentLanguage })" hx-trigger="click"
             hx-target="#hospital-table"
             hx-include="[name='hospitalName'], [name='cityName'], [name='districtName'], [name='wardName'],
@@ -173,6 +173,13 @@
     <div id="deleteConfirmModal"
         class="opacity-0 m-3 mt-0 transition-all ease-out sm:max-w-lg sm:w-full sm:mx-auto hs-overlay-open:mt-7 hs-overlay-open:opacity-100 hs-overlay-open:duration-500">
         @await Html.PartialAsync("DeleteConfirm")
+    </div>
+</div>
+<div id="uploadView"
+    class="hs-overlay z-[80] fixed start-0 top-0 hidden size-full overflow-y-auto overflow-x-hidden" role="dialog"
+    tabindex="-1" aria-labelledby="upload-modal-label">
+    <div id="uploadViewContainer"
+        class="opacity-0 m-3 mt-0 transition-all ease-out sm:max-w-2xl sm:w-full sm:mx-auto hs-overlay-open:mt-7 hs-overlay-open:opacity-100 hs-overlay-open:duration-500">
     </div>
 </div>
 

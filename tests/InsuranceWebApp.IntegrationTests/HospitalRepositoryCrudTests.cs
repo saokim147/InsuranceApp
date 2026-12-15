@@ -1,5 +1,6 @@
 using InsuranceWebApp.Data;
 using InsuranceWebApp.Repository;
+using Microsoft.EntityFrameworkCore;
 
 namespace InsuranceWebApp.IntegrationTests;
 
@@ -190,6 +191,34 @@ public class HospitalRepositoryCrudTests
         Assert.NotNull(await verify.Hospitals.FindAsync(kept.HospitalId));
     }
 
+    [Fact]
+    public async Task BulkInsert_PersistsAllHospitalsWithColumnMapping()
+    {
+        var token = NewToken();
+        var hospitals = new List<Hospital>();
+        for (var i = 0; i < 3; i++)
+        {
+            var hospital = NewHospital(token);
+            hospital.HospitalName = $"Bệnh viện {token} {i}";
+            hospital.HospitalNameEn = $"Hospital {token} {i}";
+            hospital.PhoneNumber = i == 0 ? null : "0900000000";
+            hospitals.Add(hospital);
+        }
+        await using var context = _fixture.CreateContext();
+        var repository = _fixture.CreateRepository(context);
+
+        await repository.BulkInsertAsync(hospitals);
+
+        await using var verify = _fixture.CreateContext();
+        var stored = await verify.Hospitals
+            .Where(h => h.HospitalName.Contains(token))
+            .ToListAsync();
+        Assert.Equal(3, stored.Count);
+        // identity columns are assigned by SQL Server, not the import
+        Assert.All(stored, h => Assert.True(h.HospitalId > 0));
+        Assert.Contains(stored, h => h.PhoneNumber == null);
+        Assert.Contains(stored, h => h.HospitalNameEn == $"Hospital {token} 1");
+    }
     [Fact]
     public async Task LocationLookups_ReturnLocalizedNames()
     {

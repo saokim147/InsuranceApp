@@ -15,7 +15,7 @@ namespace InsuranceWebApp.Controllers
             _logger = logger;
         }
         // fix the json to return hospitalDTO
-        public async Task<IActionResult> Index(double latitude = 106.7035, double longitude = 106.7035, int range = 5,string lang="vi")
+        public async Task<IActionResult> Index(double latitude = 10.816, double longitude = 106.7035, int range = 5,string lang="vi")
         {
             var point = new GeoPoint(latitude, longitude);
             var hospitalViewModels = await _mapService.GetNearByHospitalAsync(point, range,lang);

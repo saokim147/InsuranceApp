@@ -1,0 +1,20 @@
+﻿@model string
+@{
+    ViewData["Title"] = "Tài khoản";
+}
+<div class="mx-auto flex h-screen items-center justify-center px-6 py-8 lg:py-0">
+    <div class="w-full rounded-lg border bg-white p-10 dark:bg-neutral-800 dark:border-gray-700 sm:max-w-md md:mt-0">
+        <h2 class="mb-4 text-xl font-bold leading-tight tracking-tight text-gray-900 dark:text-white md:text-2xl">
+            @ViewData["Title"]</h2>
+        <div class="mb-6">
+            <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">Email</label>
+            <p class="text-sm text-gray-900 dark:text-white">@Model</p>
+        </div>
+        <div class="flex flex-col gap-3">
+            <a asp-controller="Account" asp-action="VerifyEmail"
+                class="btn btn-primary">Đổi mật khẩu</a>
+            <a href="@Url.Action("Logout","Account")"
+                class="btn btn-outline-primary">Đăng xuất</a>
+        </div>
+    </div>
+</div>

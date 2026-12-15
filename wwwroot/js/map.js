@@ -50,8 +50,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const locationContainer = document.getElementById("location-list");
   const map = new maplibregl.Map({
     container: "map",
-    style:
-      "https://api-uat-ibmi.baominh.vn:8500/insurance/static/map/style.json",
+    style: "/static/map/style.json",
     center: defaultLocation,
     zoom: 14,
   });
