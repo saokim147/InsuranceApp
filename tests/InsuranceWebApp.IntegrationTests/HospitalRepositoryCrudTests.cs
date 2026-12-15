@@ -228,11 +228,12 @@ public class HospitalRepositoryCrudTests
         await using var context = _fixture.CreateContext();
         var repository = _fixture.CreateRepository(context);
         await repository.InsertAsync(NewHospital(token, cityId: city.CityId, districtId: district.DistrictId, wardId: ward.WardId));
+        var locations = _fixture.CreateLocationRepository(context);
 
-        var cityVi = await repository.GetCityByIdAsync(city.CityId, "vi");
-        var cityEn = await repository.GetCityByIdAsync(city.CityId, "en");
-        var districts = await repository.FindDistrictsAsync(string.Empty, token, "vi");
-        var wards = await repository.FindWardsAsync(string.Empty, token, "en");
+        var cityVi = await locations.GetCityByIdAsync(city.CityId, "vi");
+        var cityEn = await locations.GetCityByIdAsync(city.CityId, "en");
+        var districts = await locations.FindDistrictsAsync(string.Empty, token, "vi");
+        var wards = await locations.FindWardsAsync(string.Empty, token, "en");
 
         Assert.Equal($"Thành phố {token}", cityVi!.CityName);
         Assert.Equal($"City {token}", cityEn!.CityName);
