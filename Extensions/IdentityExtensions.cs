@@ -1,4 +1,5 @@
 using InsuranceWebApp.Data;
+
 using Microsoft.AspNetCore.Identity;
 
 namespace InsuranceWebApp.Extensions;

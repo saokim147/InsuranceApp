@@ -1,7 +1,6 @@
-﻿namespace InsuranceWebApp.Models
+namespace InsuranceWebApp.Models;
+
+public class DeleteViewModel
 {
-    public class DeleteViewModel
-    {
-        public List<int> DeletedIds { get; set; } = [];
-    }
+    public List<int> DeletedIds { get; set; } = [];
 }

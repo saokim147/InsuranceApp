@@ -1,9 +1,9 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace InsuranceWebApp.Data;
 
-public partial  class HospitalDbContext : IdentityDbContext<ApplicationUser>
+public partial class HospitalDbContext : IdentityDbContext<ApplicationUser>
 {
     public HospitalDbContext(DbContextOptions<HospitalDbContext> options)
         : base(options)

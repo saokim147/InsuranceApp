@@ -1,4 +1,5 @@
-﻿namespace InsuranceWebApp.Data;
+namespace InsuranceWebApp.Data;
+
 public partial class City
 {
     public int CityId { get; set; }

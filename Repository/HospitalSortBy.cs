@@ -1,11 +1,10 @@
-﻿namespace InsuranceWebApp.Repository
+namespace InsuranceWebApp.Repository;
+
+public enum HospitalSortBy
 {
-    public enum HospitalSortBy
-    {
-        Default,
-        NameAscending,
-        NameDescending,
-        CityAscending,
-        CityDescending
-    }
+    Default,
+    NameAscending,
+    NameDescending,
+    CityAscending,
+    CityDescending
 }

@@ -1,7 +1,9 @@
 using InsuranceWebApp.Data;
 using InsuranceWebApp.Repository;
+
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+
 using Testcontainers.MsSql;
 
 namespace InsuranceWebApp.IntegrationTests;

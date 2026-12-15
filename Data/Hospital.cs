@@ -1,4 +1,5 @@
-﻿namespace InsuranceWebApp.Data;
+namespace InsuranceWebApp.Data;
+
 public partial class Hospital
 {
     public string HospitalName { get; set; } = null!;

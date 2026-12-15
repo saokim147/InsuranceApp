@@ -1,8 +1,7 @@
-namespace InsuranceWebApp.Repository
+namespace InsuranceWebApp.Repository;
+
+public class PagingCriteria
 {
-    public class PagingCriteria
-    {
-        public int PageNumber { get; set; } = 1;
-        public int PageSize { get; set; } = 5;
-    }
+    public int PageNumber { get; set; } = 1;
+    public int PageSize { get; set; } = 5;
 }
